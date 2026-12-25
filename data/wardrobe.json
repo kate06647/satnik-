@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-25",
+  "note": "Hlavní katalog šatníku. Nový kousek: ulož fotku do public/images/items/ a přidej položku do pole items. Pak aplikaci znovu publikuj.",
+  "items": [
+    {
+      "id": "sample-bila-halenka",
+      "name": "Bílá hedvábná halenka",
+      "parentCat": "top",
+      "subcats": ["top_halenky"],
+      "color": "Bílá",
+      "seasons": ["Jaro", "Léto", "Podzim"],
+      "occasions": ["kancelář", "společenské"],
+      "store": "Ukázka",
+      "price": 1290,
+      "notes": "Ukázkový kousek. Až pošleš fotky svého oblečení, nahradíme ho tvými věcmi.",
+      "photo": "/images/items/bila-halenka.svg",
+      "sample": true,
+      "wornCount": 0
+    },
+    {
+      "id": "sample-tmave-dziny",
+      "name": "Tmavě modré džíny",
+      "parentCat": "bottom",
+      "subcats": ["bot_dziny"],
+      "color": "Modrá",
+      "seasons": ["Celoroční"],
+      "occasions": ["volný čas", "kancelář"],
+      "store": "Ukázka",
+      "price": 1590,
+      "notes": "Ukázkový kousek na každý den. Klidně ho smaž, až budeš mít ve skříni svoje džíny.",
+      "photo": "/images/items/tmave-dziny.svg",
+      "sample": true,
+      "wornCount": 0
+    },
+    {
+      "id": "sample-cerne-saty",
+      "name": "Černé šaty na večer",
+      "parentCat": "dress",
+      "subcats": ["dress_zimni"],
+      "color": "Černá",
+      "seasons": ["Podzim", "Zima"],
+      "occasions": ["společenské"],
+      "store": "Ukázka",
+      "price": 2490,
+      "notes": "Ukázkové šaty na večeři nebo oslavu. Až pošleš fotku svých šatů, tahle ukázka zmizí.",
+      "photo": "/images/items/cerne-saty.svg",
+      "sample": true,
+      "wornCount": 0
+    },
+    {
+      "id": "sample-bezovy-kabat",
+      "name": "Béžový vlněný kabát",
+      "parentCat": "outer",
+      "subcats": ["outer_kabaty"],
+      "color": "Béžová",
+      "seasons": ["Podzim", "Zima"],
+      "occasions": ["kancelář", "volný čas"],
+      "store": "Ukázka",
+      "price": 3990,
+      "notes": "Ukázkový kabát na chladnější dny. Můžeš ho smazat, až ve šatníku bude tvůj.",
+      "photo": "/images/items/bezovy-kabat.svg",
+      "sample": true,
+      "wornCount": 0
+    }
+  ]
+}

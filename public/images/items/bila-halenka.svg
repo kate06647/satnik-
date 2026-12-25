@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Bílá hedvábná halenka">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7F1EA"/>
+      <stop offset="1" stop-color="#E7D7C8"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFEFB"/>
+      <stop offset="1" stop-color="#F3EDE4"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <ellipse cx="300" cy="690" rx="150" ry="22" fill="#000" opacity=".08"/>
+  <path d="M188 210c18-46 62-78 112-78s94 32 112 78l46 38-42 46-28-18v292c0 22-18 40-40 40H252c-22 0-40-18-40-40V276l-28 18-42-46 46-38z" fill="url(#silk)" stroke="#D9CBBA" stroke-width="4"/>
+  <path d="M248 148c16 28 36 42 52 42s36-14 52-42" fill="none" stroke="#E8DCCE" stroke-width="8" stroke-linecap="round"/>
+  <path d="M300 190v250" stroke="#E4D8C8" stroke-width="3"/>
+  <circle cx="300" cy="230" r="5" fill="#CDBBA8"/>
+  <circle cx="300" cy="278" r="5" fill="#CDBBA8"/>
+  <circle cx="300" cy="326" r="5" fill="#CDBBA8"/>
+  <circle cx="300" cy="374" r="5" fill="#CDBBA8"/>
+  <path d="M214 248c-28 18-46 52-50 92" fill="none" stroke="#E8DCCE" stroke-width="10" stroke-linecap="round"/>
+  <path d="M386 248c28 18 46 52 50 92" fill="none" stroke="#E8DCCE" stroke-width="10" stroke-linecap="round"/>
+</svg>

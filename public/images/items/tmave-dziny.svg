@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Tmavě modré džíny">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EEF3F8"/>
+      <stop offset="1" stop-color="#D5E0EC"/>
+    </linearGradient>
+    <linearGradient id="denim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C4A73"/>
+      <stop offset="1" stop-color="#1B3354"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <ellipse cx="300" cy="710" rx="140" ry="20" fill="#000" opacity=".08"/>
+  <path d="M214 150h172c10 0 18 8 18 18v46H196v-46c0-10 8-18 18-18z" fill="#243E63"/>
+  <path d="M196 214h208l-18 470c-1 16-14 28-30 28h-28c-16 0-28-12-30-28l-8-168-8 168c-2 16-14 28-30 28h-28c-16 0-29-12-30-28L196 214z" fill="url(#denim)"/>
+  <path d="M300 214v168" stroke="#8FB0D4" stroke-width="3" opacity=".45"/>
+  <path d="M232 250c18 28 18 62 0 92" fill="none" stroke="#8FB0D4" stroke-width="3" opacity=".35"/>
+  <path d="M368 250c-18 28-18 62 0 92" fill="none" stroke="#8FB0D4" stroke-width="3" opacity=".35"/>
+  <rect x="214" y="168" width="36" height="18" rx="4" fill="#1A2F4C"/>
+  <rect x="350" y="168" width="36" height="18" rx="4" fill="#1A2F4C"/>
+  <circle cx="300" cy="176" r="7" fill="#C9A36A"/>
+</svg>

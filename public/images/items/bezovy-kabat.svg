@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Béžový vlněný kabát">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6F1EA"/>
+      <stop offset="1" stop-color="#E5D8C8"/>
+    </linearGradient>
+    <linearGradient id="wool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8C3A5"/>
+      <stop offset="1" stop-color="#C2A888"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <ellipse cx="300" cy="710" rx="155" ry="22" fill="#000" opacity=".08"/>
+  <path d="M176 230c16-58 64-98 124-98s108 40 124 98l52 28-40 58-30-16v340c0 24-20 44-44 44H238c-24 0-44-20-44-44V300l-30 16-40-58 52-28z" fill="url(#wool)" stroke="#B08968" stroke-width="4"/>
+  <path d="M248 150c14 34 32 52 52 52s38-18 52-52" fill="#CDB392" stroke="#B08968" stroke-width="4"/>
+  <path d="M300 202v430" stroke="#A67C58" stroke-width="4"/>
+  <circle cx="300" cy="280" r="7" fill="#8C6848"/>
+  <circle cx="300" cy="350" r="7" fill="#8C6848"/>
+  <circle cx="300" cy="420" r="7" fill="#8C6848"/>
+  <circle cx="300" cy="490" r="7" fill="#8C6848"/>
+  <path d="M214 300h52v70h-52z" fill="#C9B08E" stroke="#A67C58" stroke-width="3"/>
+  <path d="M334 300h52v70h-52z" fill="#C9B08E" stroke="#A67C58" stroke-width="3"/>
+  <path d="M176 250c-34 22-54 62-58 108" fill="none" stroke="#CDB392" stroke-width="16" stroke-linecap="round"/>
+  <path d="M424 250c34 22 54 62 58 108" fill="none" stroke="#CDB392" stroke-width="16" stroke-linecap="round"/>
+</svg>
