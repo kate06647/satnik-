@@ -24,3 +24,16 @@ npm run dev
 ```
 
 Původní prototyp je v `satnik.html`.
+
+## Rukávy u halenek a triček
+
+U Halenek a Triček jde filtrovat **Všechny**, **S krátkým rukávem** a **S dlouhým rukávem**. Starší kousky s `top_halenky` nebo `top_tricka` zůstanou ve **Všechny**.
+
+ID pro štítky v databázi:
+
+- `top_halenky_kratky` — halenka s krátkým rukávem
+- `top_halenky_dlouhy` — halenka s dlouhým rukávem
+- `top_tricka_kratky` — tričko s krátkým rukávem
+- `top_tricka_dlouhy` — tričko s dlouhým rukávem
+
+Příklad: `{"p":"top","s":["top_halenky","top_halenky_kratky"],"c":0}`

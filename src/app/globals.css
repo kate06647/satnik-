@@ -107,19 +107,21 @@ select option { background: var(--surface); color: var(--text); }
 }
 .banner button.ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
 
-.cat-scroll, .subcat-scroll, .chip-scroll {
+.cat-scroll, .subcat-scroll, .sleeve-scroll, .chip-scroll {
   display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none;
 }
-.cat-scroll::-webkit-scrollbar, .subcat-scroll::-webkit-scrollbar, .chip-scroll::-webkit-scrollbar { display: none; }
+.cat-scroll::-webkit-scrollbar, .subcat-scroll::-webkit-scrollbar, .sleeve-scroll::-webkit-scrollbar, .chip-scroll::-webkit-scrollbar { display: none; }
+.sleeve-scroll { padding-left: 2px; margin-top: -2px; }
 .cat-chip, .subcat-chip, .season-chip, .occasion-chip {
   white-space: nowrap; padding: 7px 13px; border-radius: 20px; font-size: 13px; font-weight: 500;
   border: 1.5px solid var(--border); background: var(--surface); color: var(--text2); cursor: pointer; flex-shrink: 0;
 }
 .subcat-chip { padding: 5px 12px; font-size: 12px; border-radius: 16px; }
+.sleeve-scroll .subcat-chip { padding: 5px 10px; }
 .cat-chip.active, .subcat-chip.active, .occasion-chip.selected {
   background: var(--accent); border-color: var(--accent); color: #f4f8fc;
 }
-.cat-chip.parent-active, .season-chip.selected {
+.cat-chip.parent-active, .subcat-chip.parent-active, .season-chip.selected {
   background: #1a3358; border-color: var(--accent); color: var(--sky);
 }
 
