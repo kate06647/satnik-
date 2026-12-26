@@ -194,7 +194,7 @@ export function WardrobeApp() {
                     <button
                       key={c.name}
                       className={`color-option ${filterColor === c.name ? "selected" : ""}`}
-                      style={{ background: c.hex, borderColor: c.name === "Bílá" ? "#ccc" : "transparent" }}
+                      style={{ background: c.hex }}
                       onClick={() => setFilterColor(c.name)}
                       aria-label={c.name}
                     />
@@ -709,7 +709,7 @@ function ItemForm({
                 type="button"
                 key={c.name}
                 className={`color-option ${color === c.name ? "selected" : ""}`}
-                style={{ background: c.hex, borderColor: c.name === "Bílá" ? "#ddd" : "transparent" }}
+                style={{ background: c.hex }}
                 onClick={() => setColor(c.name)}
                 aria-label={c.name}
               />
