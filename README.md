@@ -1,35 +1,20 @@
 # Můj Šatník
 
-Virtuální šatník pro Katku. Aplikace je v češtině, funguje na iPhonu i na počítači a katalog oblečení je uložený v repozitáři, ne jen v prohlížeči.
+Virtuální šatník pro Katku. Aplikace je v češtině, má tmavý navy vzhled a po nastavení Supabase se synchronizuje mezi telefonem a počítačem.
 
-## Jak přidat nový kousek z fotky
+## Vercel + Supabase
 
-1. Ulož fotku do `public/images/items/`, třeba `public/images/items/modra-kosile.jpg`.
-2. Do `data/wardrobe.json` přidej položku do pole `items`:
+Framework: Next.js  
+Kořenová složka: kořen tohoto repozitáře
 
-```json
-{
-  "id": "modra-kosile",
-  "name": "Modrá košile",
-  "parentCat": "top",
-  "subcats": ["top_kosile"],
-  "color": "Modrá",
-  "seasons": ["Jaro", "Podzim"],
-  "occasions": ["kancelář"],
-  "store": "",
-  "price": 0,
-  "notes": "",
-  "photo": "/images/items/modra-kosile.jpg",
-  "sample": false,
-  "wornCount": 0
-}
-```
+Na Vercelu nastav tyto proměnné:
 
-3. Znovu publikuj aplikaci. Nový kousek se hned objeví na telefonu i na počítači.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-Ukázkové kousky mají `"sample": true`. Až budou ve šatníku skutečné fotky, ukázky z katalogu smaž, nebo je Katka smaže přímo v aplikaci.
+Když proměnné chybí, aplikace spadne do lokálního ukázkového režimu a nespadne při buildu.
 
-Kousky přidané v aplikaci, outfity, wishlist a počty nošení se ukládají do databáze. `data/wardrobe.json` zůstává hlavním katalogem, který jde snadno doplnit.
+Po přihlášení e-mailem a heslem se kousky, fotky, outfity a wishlist ukládají do tabulek `wardrobe_items`, `outfits` a `wishlist_items`. Fotky jdou do privátního bucketu `wardrobe-photos` pod cestou `<user_id>/...` a zobrazují se přes signed URL. Ukázkové obrázky zůstávají na `/images/...`.
 
 ## Spuštění
 

@@ -301,6 +301,39 @@ select option { background: var(--surface); color: var(--text); }
 .loading, .error-box { padding: 48px 24px; text-align: center; color: var(--text2); }
 .hidden-file { display: none; }
 
+.header-logout {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.auth-app { align-items: center; justify-content: center; padding: 24px 16px; }
+.auth-card {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 28px 22px;
+  box-shadow: 0 12px 40px var(--shadow);
+}
+.auth-kicker { color: var(--sky); font-size: 13px; letter-spacing: .4px; margin-bottom: 8px; }
+.auth-card h1 { font-family: "Cormorant Garamond", serif; font-size: 32px; margin-bottom: 8px; }
+.auth-card p { color: var(--text2); font-size: 14px; line-height: 1.55; margin-bottom: 18px; }
+.auth-message { color: var(--sky); font-size: 13px; line-height: 1.45; margin: 0 0 14px; }
+.auth-switch {
+  width: 100%;
+  margin-top: 12px;
+  background: none;
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 13px;
+}
+
 @media (min-width: 760px) {
   .clothes-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .page { padding: 20px 22px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px)); }

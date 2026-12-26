@@ -19,6 +19,7 @@ export type WardrobeItem = {
   price: number;
   notes: string;
   photo: string | null;
+  imagePath?: string | null;
   sample?: boolean;
   wornCount: number;
   addedAt?: string;

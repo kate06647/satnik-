@@ -10,20 +10,26 @@ import {
   SEASONS,
 } from "@/lib/categories";
 import type { AppState, Category, WardrobeItem } from "@/lib/types";
+import { AuthScreen } from "@/components/AuthScreen";
+import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import {
+  deleteCategory,
+  deleteItem,
+  deleteOutfit,
+  deleteSamples,
+  deleteWish,
+  loadWardrobe,
+  saveCategory,
+  saveItem,
+  saveOutfit,
+  saveWish,
+  toggleWish,
+  wearItem,
+} from "@/lib/store";
 
 type Page = "wardrobe" | "outfits" | "stats" | "wishlist" | "settings";
 
 const emptyState: AppState = { items: [], outfits: [], wishlist: [], customCats: [], sampleCount: 0 };
-
-async function api(path: string, init?: RequestInit): Promise<AppState> {
-  const res = await fetch(path, {
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers || {}) },
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Něco se nepovedlo.");
-  return data as AppState;
-}
 
 function compressPhoto(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -73,6 +79,9 @@ export function WardrobeApp() {
   const [catOpen, setCatOpen] = useState(false);
   const [manageCats, setManageCats] = useState(false);
   const toastTimer = useRef<number | null>(null);
+  const supabaseOn = isSupabaseConfigured();
+  const [sessionReady, setSessionReady] = useState(!supabaseOn);
+  const [signedIn, setSignedIn] = useState(!supabaseOn);
 
   const cats = useMemo(() => [...DEFAULT_CATEGORIES, ...state.customCats], [state.customCats]);
   const parentCats = cats.filter((c) => !c.parentId);
@@ -86,18 +95,51 @@ export function WardrobeApp() {
   }
 
   async function refresh() {
-    const next = await api("/api/state");
+    const next = await loadWardrobe();
     setState(next);
   }
 
   useEffect(() => {
+    if (!supabaseOn) {
+      refresh()
+        .then(() => setReady(true))
+        .catch((err: Error) => {
+          setError(err.message);
+          setReady(true);
+        });
+      return;
+    }
+    const supabase = getSupabase();
+    if (!supabase) {
+      setSessionReady(true);
+      setReady(true);
+      return;
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      setSignedIn(Boolean(data.session));
+      setSessionReady(true);
+      if (!data.session) setReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(Boolean(session));
+      if (!session) {
+        setState(emptyState);
+        setReady(true);
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [supabaseOn]);
+
+  useEffect(() => {
+    if (!supabaseOn || !signedIn) return;
+    setReady(false);
     refresh()
       .then(() => setReady(true))
       .catch((err: Error) => {
         setError(err.message);
         setReady(true);
       });
-  }, []);
+  }, [supabaseOn, signedIn]);
 
   const visibleItems = useMemo(() => {
     let items = state.items;
@@ -127,12 +169,16 @@ export function WardrobeApp() {
     }
   }
 
-  if (!ready) {
+  if (!sessionReady || !ready) {
     return (
       <div id="app">
         <div className="loading">Otevírám šatník…</div>
       </div>
     );
+  }
+
+  if (supabaseOn && !signedIn) {
+    return <AuthScreen onSignedIn={() => setSignedIn(true)} />;
   }
 
   if (error) {
@@ -163,6 +209,17 @@ export function WardrobeApp() {
               </button>
             </>
           )}
+          {supabaseOn && (
+            <button
+              className="header-logout"
+              onClick={async () => {
+                await getSupabase()?.auth.signOut();
+                setSignedIn(false);
+              }}
+            >
+              Odhlásit se
+            </button>
+          )}
         </div>
       </header>
 
@@ -175,7 +232,7 @@ export function WardrobeApp() {
                 věci. Ukázky můžeš kdykoli smazat.
               </p>
               <div className="banner-actions">
-                <button onClick={() => run(() => api("/api/samples", { method: "DELETE" }), "Ukázky jsou pryč")}>
+                <button onClick={() => run(() => deleteSamples(), "Ukázky jsou pryč")}>
                   Smazat ukázky
                 </button>
               </div>
@@ -319,7 +376,7 @@ export function WardrobeApp() {
               <div className="outfit-card" key={outfit.id}>
                 <div className="outfit-title">
                   <span>{outfit.name}</span>
-                  <button className="icon-btn" onClick={() => run(() => api(`/api/outfits/${outfit.id}`, { method: "DELETE" }), "Outfit smazán")}>
+                  <button className="icon-btn" onClick={() => run(() => deleteOutfit(outfit.id), "Outfit smazán")}>
                     🗑
                   </button>
                 </div>
@@ -415,11 +472,11 @@ export function WardrobeApp() {
                   {wish.price > 0 && <div className="wish-price">{wish.price.toLocaleString("cs")} Kč</div>}
                   <button
                     className={`wish-check ${wish.done ? "done" : ""}`}
-                    onClick={() => run(() => api(`/api/wishlist/${wish.id}`, { method: "PATCH", body: JSON.stringify({ done: !wish.done }) }), wish.done ? "Vráceno na seznam" : "Máš to ✓")}
+                    onClick={() => run(() => toggleWish(wish.id, !wish.done), wish.done ? "Vráceno na seznam" : "Máš to ✓")}
                   >
                     {wish.done ? "✓" : "○"}
                   </button>
-                  <button className="icon-btn" onClick={() => run(() => api(`/api/wishlist/${wish.id}`, { method: "DELETE" }), "Odstraněno")}>🗑</button>
+                  <button className="icon-btn" onClick={() => run(() => deleteWish(wish.id), "Odstraněno")}>🗑</button>
                 </div>
               );
             })
@@ -430,7 +487,9 @@ export function WardrobeApp() {
           <div className="section-title" style={{ marginBottom: 16 }}>Nastavení</div>
           <div className="settings-section">
             <div className="help-box" style={{ padding: 16 }}>
-              Šatník se ukládá online, takže ho uvidíš stejně na telefonu i na počítači. Nové fotky oblečení stačí poslat — kousky se sem doplní.
+              {supabaseOn
+                ? "Šatník je uložený u tvého účtu, takže ho uvidíš stejně na telefonu i na počítači."
+                : "Teď běží ukázkový režim v tomto prohlížeči. Po nastavení Supabase se šatník synchronizuje mezi zařízeními."}
             </div>
           </div>
           <div className="settings-section">
@@ -451,7 +510,7 @@ export function WardrobeApp() {
           </div>
           {state.sampleCount > 0 && (
             <div className="settings-section">
-              <button className="settings-row" onClick={() => run(() => api("/api/samples", { method: "DELETE" }), "Ukázky jsou pryč")}>
+              <button className="settings-row" onClick={() => run(() => deleteSamples(), "Ukázky jsou pryč")}>
                 <div>
                   <div className="settings-row-label">Smazat ukázkové kousky</div>
                   <div className="settings-row-sub">Ve šatníku zůstanou jen tvoje věci</div>
@@ -461,7 +520,7 @@ export function WardrobeApp() {
             </div>
           )}
           <div style={{ textAlign: "center", padding: "24px 0", fontSize: 12, color: "var(--text3)" }}>
-            Můj Šatník · uloženo pro tebe online
+            {supabaseOn ? "Můj Šatník · uloženo u tvého účtu" : "Můj Šatník · ukázkový režim v tomto prohlížeči"}
           </div>
         </section>
       </div>
@@ -500,11 +559,11 @@ export function WardrobeApp() {
           catById={catById}
           onClose={() => setDetailId(null)}
           onEdit={() => { setEditing(detail); setDetailId(null); }}
-          onWear={() => run(() => api(`/api/items/${detail.id}/wear`, { method: "POST" }), "Zapsáno, že jsi to měla na sobě")}
+          onWear={() => run(() => wearItem(detail.id), "Zapsáno, že jsi to měla na sobě")}
           onDelete={() => {
             if (!confirm("Smazat tento kousek?")) return;
             setDetailId(null);
-            run(() => api(`/api/items/${detail.id}`, { method: "DELETE" }), "Smazáno");
+            run(() => deleteItem(detail.id), "Smazáno");
           }}
         />
       )}
@@ -516,8 +575,8 @@ export function WardrobeApp() {
           subCats={subCats}
           onClose={() => setEditing(null)}
           onSave={async (payload) => {
-            if (editing === "new") await run(() => api("/api/items", { method: "POST", body: JSON.stringify(payload) }), "Přidáno do šatníku ✓");
-            else await run(() => api(`/api/items/${editing.id}`, { method: "PATCH", body: JSON.stringify(payload) }), "Změny uloženy ✓");
+            if (editing === "new") await run(() => saveItem(payload), "Přidáno do šatníku ✓");
+            else await run(() => saveItem(payload, editing.id), "Změny uloženy ✓");
             setEditing(null);
           }}
           onError={showToast}
@@ -530,7 +589,7 @@ export function WardrobeApp() {
           catById={catById}
           onClose={() => setOutfitOpen(false)}
           onSave={async (name, ids) => {
-            await run(() => api("/api/outfits", { method: "POST", body: JSON.stringify({ name, items: ids }) }), "Outfit uložen ✓");
+            await run(() => saveOutfit(name, ids), "Outfit uložen ✓");
             setOutfitOpen(false);
           }}
           onError={showToast}
@@ -542,7 +601,7 @@ export function WardrobeApp() {
           cats={cats}
           onClose={() => setWishOpen(false)}
           onSave={async (payload) => {
-            await run(() => api("/api/wishlist", { method: "POST", body: JSON.stringify(payload) }), "Přidáno na wishlist ✓");
+            await run(() => saveWish(payload), "Přidáno na wishlist ✓");
             setWishOpen(false);
           }}
           onError={showToast}
@@ -554,7 +613,7 @@ export function WardrobeApp() {
           parentCats={parentCats}
           onClose={() => setCatOpen(false)}
           onSave={async (payload) => {
-            await run(() => api("/api/categories", { method: "POST", body: JSON.stringify(payload) }), "Kategorie přidána ✓");
+            await run(() => saveCategory(payload), "Kategorie přidána ✓");
             setCatOpen(false);
           }}
           onError={showToast}
@@ -576,7 +635,7 @@ export function WardrobeApp() {
                     <div style={{ fontWeight: 500, fontSize: 14 }}>{c.label}</div>
                     <div style={{ fontSize: 12, color: "var(--text3)" }}>pod: {catById(c.parentId || "").label}</div>
                   </div>
-                  <button className="icon-btn" onClick={() => run(() => api(`/api/categories/${c.id}`, { method: "DELETE" }), "Kategorie smazána")}>🗑</button>
+                  <button className="icon-btn" onClick={() => run(() => deleteCategory(c.id), "Kategorie smazána")}>🗑</button>
                 </div>
               ))
             )}
