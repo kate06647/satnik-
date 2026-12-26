@@ -11,7 +11,11 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: "sport", label: "Sportovní", emoji: "🏋️", parentId: null },
 
   { id: "top_tricka", label: "Trička", emoji: "👕", parentId: "top" },
+  { id: "top_tricka_kratky", label: "S krátkým rukávem", emoji: "👕", parentId: "top_tricka" },
+  { id: "top_tricka_dlouhy", label: "S dlouhým rukávem", emoji: "👕", parentId: "top_tricka" },
   { id: "top_halenky", label: "Halenky", emoji: "👚", parentId: "top" },
+  { id: "top_halenky_kratky", label: "S krátkým rukávem", emoji: "👚", parentId: "top_halenky" },
+  { id: "top_halenky_dlouhy", label: "S dlouhým rukávem", emoji: "👚", parentId: "top_halenky" },
   { id: "top_kosile", label: "Košile", emoji: "👔", parentId: "top" },
   { id: "top_saka", label: "Saka", emoji: "🥼", parentId: "top" },
   { id: "top_svetry", label: "Svetry & mikiny", emoji: "🧶", parentId: "top" },
@@ -72,3 +76,91 @@ export const SEASON_COLORS: Record<string, string> = {
 export const COLOR_HEX: Record<string, string> = Object.fromEntries(
   COLORS.map((c) => [c.name, c.hex]),
 );
+
+export function childCategories(cats: Category[], parentId: string): Category[] {
+  return cats.filter((cat) => cat.parentId === parentId);
+}
+
+export function descendantIds(cats: Category[], parentId: string): string[] {
+  const children = childCategories(cats, parentId);
+  return children.flatMap((child) => [child.id, ...descendantIds(cats, child.id)]);
+}
+
+export function isSleeveGroup(cats: Category[], groupId: string): boolean {
+  const group = cats.find((cat) => cat.id === groupId);
+  if (!group?.parentId) return false;
+  const parent = cats.find((cat) => cat.id === group.parentId);
+  return Boolean(parent && !parent.parentId && childCategories(cats, groupId).length > 0);
+}
+
+export function sleeveOptions(cats: Category[], groupId: string): Category[] {
+  return isSleeveGroup(cats, groupId) ? childCategories(cats, groupId) : [];
+}
+
+export function hasSleeveOptions(cats: Category[], groupId: string): boolean {
+  return isSleeveGroup(cats, groupId);
+}
+
+export function itemMatchesCategory(subcats: string[] | undefined, categoryId: string, cats: Category[]): boolean {
+  const ids = new Set([categoryId, ...descendantIds(cats, categoryId)]);
+  return (subcats ?? []).some((id) => ids.has(id));
+}
+
+export function selectedSleeveId(subcats: string[], groupId: string, cats: Category[]): string | null {
+  const optionIds = new Set(sleeveOptions(cats, groupId).map((option) => option.id));
+  return subcats.find((id) => optionIds.has(id)) ?? null;
+}
+
+export function applySleeveChoice(subcats: string[], groupId: string, sleeveId: string | null, cats: Category[]): string[] {
+  const optionIds = new Set(sleeveOptions(cats, groupId).map((option) => option.id));
+  const next = subcats.filter((id) => !optionIds.has(id));
+  if (!next.includes(groupId)) next.push(groupId);
+  if (sleeveId) next.push(sleeveId);
+  return next;
+}
+
+export function normalizeSubcats(subcats: string[], cats: Category[]): string[] {
+  const next = subcats.filter((id) => {
+    const cat = cats.find((entry) => entry.id === id);
+    return Boolean(cat?.parentId);
+  });
+  for (const id of [...next]) {
+    const cat = cats.find((entry) => entry.id === id);
+    if (cat?.parentId && hasSleeveOptions(cats, cat.parentId) && !next.includes(cat.parentId)) {
+      next.push(cat.parentId);
+    }
+  }
+  return next;
+}
+
+export function toggleGroupSubcat(subcats: string[], groupId: string, cats: Category[]): string[] {
+  const optionIds = sleeveOptions(cats, groupId).map((option) => option.id);
+  if (subcats.includes(groupId) || optionIds.some((id) => subcats.includes(id))) {
+    return subcats.filter((id) => id !== groupId && !optionIds.includes(id));
+  }
+  return [...subcats, groupId];
+}
+
+export function categoryDisplayLabel(cat: Category, cats: Category[]): string {
+  if (!cat.parentId) return cat.label;
+  const parent = cats.find((entry) => entry.id === cat.parentId);
+  if (parent?.parentId) return `${parent.label} · ${cat.label}`;
+  return cat.label;
+}
+
+export function itemCategoryLabel(item: { parentCat: string; subcats?: string[] }, cats: Category[]): string {
+  const byId = (id: string) => cats.find((cat) => cat.id === id);
+  const nested = (item.subcats ?? []).map(byId).find((cat) => cat?.parentId && byId(cat.parentId)?.parentId);
+  if (nested?.parentId) {
+    const parent = byId(nested.parentId);
+    const sleeve = nested.id.endsWith("_kratky")
+      ? "krátký rukáv"
+      : nested.id.endsWith("_dlouhy")
+        ? "dlouhý rukáv"
+        : nested.label;
+    return parent ? `${parent.label} · ${sleeve}` : nested.label;
+  }
+  const first = item.subcats?.[0] ? byId(item.subcats[0]) : null;
+  if (first) return first.label;
+  return byId(item.parentCat)?.label ?? item.parentCat;
+}

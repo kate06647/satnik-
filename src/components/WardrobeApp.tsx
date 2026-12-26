@@ -8,6 +8,17 @@ import {
   OCCASIONS,
   SEASON_COLORS,
   SEASONS,
+  applySleeveChoice,
+  categoryDisplayLabel,
+  childCategories,
+  descendantIds,
+  hasSleeveOptions,
+  itemCategoryLabel,
+  itemMatchesCategory,
+  normalizeSubcats,
+  selectedSleeveId,
+  sleeveOptions,
+  toggleGroupSubcat,
 } from "@/lib/categories";
 import type { AppState, Category, WardrobeItem } from "@/lib/types";
 import { AuthScreen } from "@/components/AuthScreen";
@@ -69,6 +80,7 @@ export function WardrobeApp() {
   const [listView, setListView] = useState(false);
   const [parentId, setParentId] = useState("all");
   const [subId, setSubId] = useState<string | null>(null);
+  const [sleeveId, setSleeveId] = useState<string | null>(null);
   const [filterColor, setFilterColor] = useState<string | null>(null);
   const [filterSeason, setFilterSeason] = useState<string | null>(null);
   const [filterOccasion, setFilterOccasion] = useState<string | null>(null);
@@ -86,7 +98,8 @@ export function WardrobeApp() {
   const cats = useMemo(() => [...DEFAULT_CATEGORIES, ...state.customCats], [state.customCats]);
   const parentCats = cats.filter((c) => !c.parentId);
   const catById = (id: string) => cats.find((c) => c.id === id) || { id, label: id, emoji: "👗", parentId: null };
-  const subCats = (pid: string) => cats.filter((c) => c.parentId === pid);
+  const subCats = (pid: string) => childCategories(cats, pid);
+  const sleeveCats = subId ? sleeveOptions(cats, subId) : [];
 
   function showToast(msg: string) {
     setToast(msg);
@@ -144,9 +157,10 @@ export function WardrobeApp() {
   const visibleItems = useMemo(() => {
     let items = state.items;
     if (parentId !== "all") {
-      if (subId) items = items.filter((i) => i.subcats?.includes(subId));
+      if (sleeveId) items = items.filter((i) => i.subcats?.includes(sleeveId));
+      else if (subId) items = items.filter((i) => itemMatchesCategory(i.subcats, subId, cats));
       else {
-        const childIds = subCats(parentId).map((s) => s.id);
+        const childIds = descendantIds(cats, parentId);
         items = items.filter(
           (i) => i.parentCat === parentId || i.subcats?.some((s) => childIds.includes(s)),
         );
@@ -156,7 +170,7 @@ export function WardrobeApp() {
     if (filterSeason) items = items.filter((i) => i.seasons?.includes(filterSeason));
     if (filterOccasion) items = items.filter((i) => i.occasions?.includes(filterOccasion));
     return items;
-  }, [state.items, parentId, subId, filterColor, filterSeason, filterOccasion, cats]);
+  }, [state.items, parentId, subId, sleeveId, filterColor, filterSeason, filterOccasion, cats]);
 
   const detail = state.items.find((i) => i.id === detailId) || null;
 
@@ -288,14 +302,14 @@ export function WardrobeApp() {
           )}
 
           <div className="cat-scroll">
-            <button className={`cat-chip ${parentId === "all" ? "active" : ""}`} onClick={() => { setParentId("all"); setSubId(null); }}>
+            <button className={`cat-chip ${parentId === "all" ? "active" : ""}`} onClick={() => { setParentId("all"); setSubId(null); setSleeveId(null); }}>
               Vše
             </button>
             {parentCats.map((p) => (
               <button
                 key={p.id}
                 className={`cat-chip ${parentId === p.id ? (subId ? "parent-active" : "active") : ""}`}
-                onClick={() => { setParentId(p.id); setSubId(null); }}
+                onClick={() => { setParentId(p.id); setSubId(null); setSleeveId(null); }}
               >
                 {p.emoji} {p.label}
               </button>
@@ -303,12 +317,24 @@ export function WardrobeApp() {
           </div>
           {parentId !== "all" && subCats(parentId).length > 0 && (
             <div className="subcat-scroll">
-              <button className={`subcat-chip ${!subId ? "active" : ""}`} onClick={() => setSubId(null)}>
+              <button className={`subcat-chip ${!subId ? "active" : ""}`} onClick={() => { setSubId(null); setSleeveId(null); }}>
                 Vše
               </button>
               {subCats(parentId).map((s) => (
-                <button key={s.id} className={`subcat-chip ${subId === s.id ? "active" : ""}`} onClick={() => setSubId(s.id)}>
+                <button key={s.id} className={`subcat-chip ${subId === s.id ? (sleeveId ? "parent-active" : "active") : ""}`} onClick={() => { setSubId(s.id); setSleeveId(null); }}>
                   {s.emoji} {s.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {sleeveCats.length > 0 && (
+            <div className="sleeve-scroll" role="group" aria-label="Délka rukávu">
+              <button className={`subcat-chip ${!sleeveId ? "active" : ""}`} onClick={() => setSleeveId(null)}>
+                Všechny
+              </button>
+              {sleeveCats.map((s) => (
+                <button key={s.id} className={`subcat-chip ${sleeveId === s.id ? "active" : ""}`} onClick={() => setSleeveId(s.id)}>
+                  {s.label}
                 </button>
               ))}
             </div>
@@ -328,7 +354,6 @@ export function WardrobeApp() {
             <div className={`clothes-grid ${listView ? "list-view" : ""}`}>
               {visibleItems.map((item) => {
                 const parent = catById(item.parentCat);
-                const firstSub = item.subcats?.[0] ? catById(item.subcats[0]) : null;
                 return (
                   <button key={item.id} className="cloth-card" onClick={() => setDetailId(item.id)}>
                     {item.photo ? (
@@ -345,7 +370,7 @@ export function WardrobeApp() {
                       <div className="cloth-name">{item.name}</div>
                       <div className="cloth-cat">
                         {item.color && <span className="color-dot" style={{ background: COLOR_HEX[item.color] || "#ccc" }} />}
-                        {firstSub ? firstSub.label : parent.label}
+                        {itemCategoryLabel(item, cats)}
                       </div>
                     </div>
                   </button>
@@ -571,6 +596,7 @@ export function WardrobeApp() {
       {editing && (
         <ItemForm
           item={editing === "new" ? null : editing}
+          cats={cats}
           parentCats={parentCats}
           subCats={subCats}
           onClose={() => setEditing(null)}
@@ -688,9 +714,10 @@ function DetailSheet({
 }
 
 function ItemForm({
-  item, parentCats, subCats, onClose, onSave, onError,
+  item, cats, parentCats, subCats, onClose, onSave, onError,
 }: {
   item: WardrobeItem | null;
+  cats: Category[];
   parentCats: Category[];
   subCats: (pid: string) => Category[];
   onClose: () => void;
@@ -699,7 +726,7 @@ function ItemForm({
 }) {
   const [name, setName] = useState(item?.name || "");
   const [parentCat, setParentCat] = useState(item?.parentCat || "top");
-  const [subcats, setSubcats] = useState<string[]>(item?.subcats || []);
+  const [subcats, setSubcats] = useState<string[]>(normalizeSubcats(item?.subcats || [], cats));
   const [color, setColor] = useState<string | null>(item?.color || null);
   const [seasons, setSeasons] = useState<string[]>(item?.seasons || []);
   const [occasions, setOccasions] = useState<string[]>(item?.occasions || []);
@@ -709,6 +736,11 @@ function ItemForm({
   const [photo, setPhoto] = useState<string | null>(item?.photo || null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+  const sleeveGroups = [...new Set(subcats.flatMap((id) => {
+    if (hasSleeveOptions(cats, id)) return [id];
+    const parentId = cats.find((entry) => entry.id === id)?.parentId;
+    return parentId && hasSleeveOptions(cats, parentId) ? [parentId] : [];
+  }))];
 
   async function onFile(file?: File) {
     if (!file) return;
@@ -751,8 +783,8 @@ function ItemForm({
                 <button
                   type="button"
                   key={s.id}
-                  className={`subcat-pick-chip ${subcats.includes(s.id) ? "selected" : ""}`}
-                  onClick={() => setSubcats((cur) => cur.includes(s.id) ? cur.filter((x) => x !== s.id) : [...cur, s.id])}
+                  className={`subcat-pick-chip ${itemMatchesCategory(subcats, s.id, cats) ? "selected" : ""}`}
+                  onClick={() => setSubcats((cur) => hasSleeveOptions(cats, s.id) ? toggleGroupSubcat(cur, s.id, cats) : (cur.includes(s.id) ? cur.filter((x) => x !== s.id) : [...cur, s.id]))}
                 >
                   {s.emoji} {s.label}
                 </button>
@@ -760,6 +792,27 @@ function ItemForm({
             </div>
           </div>
         )}
+        {sleeveGroups.map((groupId) => {
+          const group = cats.find((entry) => entry.id === groupId);
+          const selected = selectedSleeveId(subcats, groupId, cats);
+          return (
+            <div className="form-group" key={groupId}>
+              <label className="form-label">Délka rukávu{group ? ` · ${group.label}` : ""}</label>
+              <div className="subcat-picker">
+                {sleeveOptions(cats, groupId).map((option) => (
+                  <button
+                    type="button"
+                    key={option.id}
+                    className={`subcat-pick-chip ${selected === option.id ? "selected" : ""}`}
+                    onClick={() => setSubcats((cur) => applySleeveChoice(cur, groupId, selected === option.id ? null : option.id, cats))}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
         <div className="form-group">
           <label className="form-label">Barva</label>
           <div className="color-row">
@@ -813,7 +866,7 @@ function ItemForm({
             className="btn-primary"
             onClick={() => {
               if (!name.trim()) { onError("Zadej prosím název."); return; }
-              onSave({ name, parentCat, subcats, color, seasons, occasions, store, price: Number(price) || 0, notes, photo });
+              onSave({ name, parentCat, subcats: normalizeSubcats(subcats, cats), color, seasons, occasions, store, price: Number(price) || 0, notes, photo });
             }}
           >
             Uložit
@@ -921,7 +974,7 @@ function WishForm({
         <div className="form-group">
           <label className="form-label">Kategorie</label>
           <select className="form-select" value={catId} onChange={(e) => setCatId(e.target.value)}>
-            {cats.map((c) => <option key={c.id} value={c.id}>{c.emoji} {c.label}</option>)}
+            {cats.map((c) => <option key={c.id} value={c.id}>{c.emoji} {categoryDisplayLabel(c, cats)}</option>)}
           </select>
         </div>
         <div className="form-group"><label className="form-label">Odhadovaná cena (Kč)</label><input className="form-input" type="number" value={price} onChange={(e) => setPrice(e.target.value)} /></div>
